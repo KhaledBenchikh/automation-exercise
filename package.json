@@ -12,7 +12,8 @@
     "test:debug": "playwright test --workers=1 --debug",
     "test:report": "playwright show-report",
     "typecheck": "tsc --noEmit",
-    "check": "npm run typecheck && npm test"
+    "ci": "npm run typecheck && npm test",
+    "check": "npm run ci"
   },
   "keywords": [
     "playwright",
