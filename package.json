@@ -1,0 +1,33 @@
+{
+  "name": "automationexercise-playwright-tests",
+  "version": "1.0.0",
+  "description": "UI and API test suite for Automation Exercise using Playwright and TypeScript.",
+  "private": true,
+  "scripts": {
+    "test": "playwright test --workers=1",
+    "test:ui": "playwright test --project=ui --workers=1",
+    "test:api": "playwright test --project=api",
+    "test:runner": "playwright test --ui",
+    "test:headed": "playwright test --workers=1 --headed",
+    "test:debug": "playwright test --workers=1 --debug",
+    "test:report": "playwright show-report",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test"
+  },
+  "keywords": [
+    "playwright",
+    "automationexercise",
+    "e2e-testing",
+    "api-testing",
+    "typescript"
+  ],
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  }
+}
