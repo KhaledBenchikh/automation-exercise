@@ -66,10 +66,7 @@
       ]
     }
   },
-  "forwardPorts": [
-    9323,
-    6080
-  ],
+  "forwardPorts": [9323, 6080],
   "portsAttributes": {
     "9323": {
       "label": "Rapport Playwright",
@@ -82,9 +79,7 @@
   },
   "postCreateCommand": "npm ci",
   "remoteUser": "pwuser",
-  "runArgs": [
-    "--shm-size=1g"
-  ],
+  "runArgs": ["--shm-size=1g"],
   "remoteEnv": {
     "CONTEXT7_API_KEY": "${localEnv:CONTEXT7_API_KEY}"
   }
