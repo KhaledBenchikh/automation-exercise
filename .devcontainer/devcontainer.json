@@ -1,0 +1,91 @@
+{
+  "name": "Playwright E2E (Automation test)",
+  "image": "mcr.microsoft.com/playwright:v1.66.0-noble",
+  "init": true,
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {
+      "installZsh": true,
+      "configureZshAsDefaultShell": true,
+      "installOhMyZsh": true,
+      "upgradePackages": true
+    },
+    "ghcr.io/devcontainers/features/git:1": {
+      "ppa": true,
+      "version": "latest"
+    },
+    "ghcr.io/devcontainers/features/node:latest": {
+      "version": "22"
+    },
+    "ghcr.io/devcontainers/features/desktop-lite:1": {
+      "webPort": "6080",
+      "password": "vscode"
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "customizations": {
+    "vscode": {
+      // "mcp": {
+      //   "servers": {
+      //     "playwright": {
+      //       "type": "stdio",
+      //       "command": "npx",
+      //       "args": [
+      //         "-y",
+      //         "@playwright/mcp@0.0.87",
+      //         "--headless",
+      //         "--no-sandbox"
+      //       ]
+      //     },
+      //     "context7": {
+      //       "type": "http",
+      //       "url": "https://mcp.context7.com/mcp",
+      //       "headers": {
+      //         "CONTEXT7_API_KEY": "${env:CONTEXT7_API_KEY}"
+      //       }
+      //     }
+      //   }
+      // },
+      "settings": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "editor.formatOnSave": true,
+        "editor.codeActionsOnSave": {
+          "source.fixAll.eslint": "explicit"
+        },
+        "files.eol": "\n",
+        "files.insertFinalNewline": true,
+        "typescript.preference.importModuleSpecifier": "non-relative"
+      },
+      "extensions": [
+        "ms-playwright.playwright",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "editorconfig.editorconfig",
+        "github.vscode-github-actions",
+        "eamodio.gitlens",
+        "rangav.vscode-thunder-client"
+      ]
+    }
+  },
+  "forwardPorts": [
+    9323,
+    6080
+  ],
+  "portsAttributes": {
+    "9323": {
+      "label": "Rapport Playwright",
+      "onAutoForward": "silent"
+    },
+    "6080": {
+      "label": "Bureau (noVNC)",
+      "onAutoForward": "silent"
+    }
+  },
+  "postCreateCommand": "npm ci",
+  "remoteUser": "pwuser",
+  "runArgs": [
+    "--shm-size=1g"
+  ],
+  "remoteEnv": {
+    "CONTEXT7_API_KEY": "${localEnv:CONTEXT7_API_KEY}"
+  }
+}

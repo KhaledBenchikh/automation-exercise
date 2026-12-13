@@ -11,10 +11,7 @@ export const test = base.extend<{ blockAds: void }>({
   blockAds: [
     async ({ context }, use) => {
       await context.route(
-        (url) =>
-          adHosts.some(
-            (host) => url.hostname === host || url.hostname.endsWith(`.${host}`),
-          ),
+        (url) => adHosts.some((host) => url.hostname === host || url.hostname.endsWith(`.${host}`)),
         (route) => route.abort(),
       );
       await use();
