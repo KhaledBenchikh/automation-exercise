@@ -1,7 +1,8 @@
+import { pwApi } from 'pw-api-plugin';
 import { expect, test } from '../../fixtures/api-account.fixture';
 
-test('creates an account and verifies its login', async ({ request, account }) => {
-  const response = await request.post('/api/verifyLogin', {
+test('creates an account and verifies its login', async ({ request, page, account }) => {
+  const response = await pwApi.post({ request, page }, '/api/verifyLogin', {
     form: { email: account.email, password: account.password },
   });
 

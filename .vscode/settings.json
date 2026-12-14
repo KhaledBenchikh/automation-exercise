@@ -1,4 +1,5 @@
 {
   "js/ts.tsdk.path": "node_modules/typescript",
-  "chat.mcp.workspaceRootConfig.enabled": true
+  "chat.mcp.workspaceRootConfig.enabled": true,
+  "js/ts.experimental.useTsgo": false
 }
