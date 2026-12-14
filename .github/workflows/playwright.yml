@@ -1,10 +1,8 @@
 name: Tests Playwright
 
 on:
-  pull_request:
-    branches: [main]
   push:
-    branches: [main]
+    branches: ['**']
   schedule:
     - cron: '0 8 * * *'
       timezone: 'Europe/Paris'
@@ -18,9 +16,10 @@ concurrency:
 
 jobs:
   test:
-    if: ${{ github.event_name == 'pull_request' || github.event_name == 'schedule' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      report: ${{ steps.pages.outcome == 'success' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -38,15 +37,18 @@ jobs:
         with:
           name: playwright-report
           path: playwright-report/
-          retention-days: 30
+          retention-days: 7
+      - id: pages
+        uses: actions/upload-pages-artifact@v5
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && hashFiles('playwright-report/index.html') != '' }}
+        with:
+          path: playwright-report/
 
   deploy-report:
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    needs: test
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.test.outputs.report == 'true' }}
     runs-on: ubuntu-latest
     permissions:
-      actions: read
-      contents: read
-      pull-requests: read
       pages: write
       id-token: write
     concurrency:
@@ -56,56 +58,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - id: source
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const { owner, repo } = context.repo;
-            const { data: pullRequests } = await github.rest.repos.listPullRequestsAssociatedWithCommit({
-              owner,
-              repo,
-              commit_sha: context.sha,
-            });
-            const pullRequest = pullRequests.find(
-              (candidate) => candidate.merged_at && candidate.base.ref === 'main',
-            );
-
-            if (!pullRequest) {
-              throw new Error(`No merged pull request is associated with ${context.sha}.`);
-            }
-
-            const { data } = await github.rest.actions.listWorkflowRuns({
-              owner,
-              repo,
-              workflow_id: 'playwright.yml',
-              event: 'pull_request',
-              branch: pullRequest.head.ref,
-              per_page: 100,
-            });
-            const matchingRuns = data.workflow_runs
-              .filter((run) =>
-                run.pull_requests?.some(
-                  (runPullRequest) =>
-                    runPullRequest.number === pullRequest.number &&
-                    runPullRequest.head.sha === pullRequest.head.sha,
-                ),
-              )
-              .sort((left, right) => Date.parse(right.created_at) - Date.parse(left.created_at));
-            const testRun = matchingRuns[0];
-
-            if (!testRun || testRun.conclusion !== 'success') {
-              throw new Error(`No successful test run was found for PR #${pullRequest.number}.`);
-            }
-
-            core.setOutput('run-id', testRun.id);
-      - uses: actions/download-artifact@v4
-        with:
-          name: playwright-report
-          path: playwright-report/
-          run-id: ${{ steps.source.outputs.run-id }}
-          github-token: ${{ github.token }}
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: playwright-report/
       - id: deployment
         uses: actions/deploy-pages@v5
