@@ -1,6 +1,6 @@
 {
   "name": "automationexercise-playwright-tests",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "UI and API test suite for Automation Exercise using Playwright and TypeScript.",
   "private": true,
   "scripts": {
