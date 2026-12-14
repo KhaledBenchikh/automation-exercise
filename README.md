@@ -83,7 +83,9 @@ Note TypeScript : `typescript` pointe vers TypeScript 6 (requis par `typescript-
 
 ## Intégration continue
 
-Le workflow `.github/workflows/playwright.yml` exécute les tests à chaque push de branche et **chaque jour à 8 h (Paris)**. Sur `main`, après réussite des tests, il publie le rapport sur GitHub Pages et incrémente automatiquement la version npm : `feat` entraîne un major, `fix` un minor, et tout autre préfixe un patch. Le job met à jour `package.json` et `package-lock.json`, puis crée et pousse un commit de version et un tag Git ; il ne publie pas le package sur npm.
+Le workflow `.github/workflows/playwright.yml` exécute les tests à chaque push de branche et **chaque jour à 8 h (Paris)**. Après réussite des tests sur une branche autre que `main`, il ouvre une pull request prête à être relue vers `main`, avec le titre tiré du dernier commit et une description des vérifications effectuées. Si une pull request ouverte existe déjà pour cette branche, les nouveaux commits y sont ajoutés sans écraser son titre ni sa description. Pour autoriser sa création, activez **Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve pull requests**.
+
+Sur `main`, après réussite des tests, le workflow publie le rapport sur GitHub Pages et incrémente automatiquement la version npm : `feat` entraîne un major, `fix` un minor, et tout autre préfixe un patch. Le job met à jour `package.json` et `package-lock.json`, puis crée et pousse un commit de version et un tag Git ; il ne publie pas le package sur npm.
 
 Le push de version utilise une GitHub App dédiée, installée uniquement sur ce dépôt, avec la permission `Contents: read and write` et un bypass de la règle appliquée à `main`. Configurez la variable Actions `VERSION_APP_ID` et le secret `VERSION_APP_PRIVATE_KEY`. Les commits `chore(release)` sont exclus du versionnement pour éviter une boucle ; leurs pushes relancent les tests et la publication du rapport.
 
