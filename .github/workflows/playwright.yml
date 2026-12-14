@@ -44,6 +44,93 @@ jobs:
         with:
           path: playwright-report/
 
+  version:
+    needs: test
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - id: classify
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const { data: pullRequests } = await github.rest.repos.listPullRequestsAssociatedWithCommit({
+              owner,
+              repo,
+              commit_sha: context.sha,
+            });
+            const pullRequest = pullRequests.find(
+              (candidate) => candidate.merged_at && candidate.base.ref === 'main',
+            );
+            const messages = pullRequest
+              ? (await github.paginate(github.rest.pulls.listCommits, {
+                  owner,
+                  repo,
+                  pull_number: pullRequest.number,
+                  per_page: 100,
+                })).map(({ commit }) => commit.message)
+              : [context.payload.head_commit?.message ?? ''];
+            const subjects = messages.map((message) => message.split(/\r?\n/, 1)[0].trim());
+            const isReleaseCommit =
+              subjects.length > 0 && subjects.every((subject) => /^chore\(release\):/i.test(subject));
+            core.setOutput('skip', isReleaseCommit ? 'true' : 'false');
+
+            if (isReleaseCommit) {
+              core.info('Skipping version bump for a release commit.');
+              return;
+            }
+
+            const bump = subjects.some((subject) => /^feat(?:\([^)]*\))?!?:/i.test(subject))
+              ? 'major'
+              : subjects.some((subject) => /^fix(?:\([^)]*\))?!?:/i.test(subject))
+                ? 'minor'
+                : 'patch';
+
+            core.info(`Selected ${bump} version bump from commit messages.`);
+            core.setOutput('bump', bump);
+      - id: app-token
+        if: ${{ steps.classify.outputs.skip != 'true' }}
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ vars.VERSION_APP_ID }}
+          private-key: ${{ secrets.VERSION_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+      - uses: actions/checkout@v7
+        if: ${{ steps.classify.outputs.skip != 'true' }}
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+      - uses: actions/setup-node@v7
+        if: ${{ steps.classify.outputs.skip != 'true' }}
+        with:
+          node-version: lts/*
+      - id: app-user
+        if: ${{ steps.classify.outputs.skip != 'true' }}
+        env:
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: echo "id=$(gh api "/users/${APP_SLUG}[bot]" --jq .id)" >> "$GITHUB_OUTPUT"
+      - name: Configure release commit identity
+        if: ${{ steps.classify.outputs.skip != 'true' }}
+        env:
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+          APP_USER_ID: ${{ steps.app-user.outputs.id }}
+        run: |
+          git config user.name "${APP_SLUG}[bot]"
+          git config user.email "${APP_USER_ID}+${APP_SLUG}[bot]@users.noreply.github.com"
+      - name: Bump package version
+        if: ${{ steps.classify.outputs.skip != 'true' }}
+        env:
+          VERSION_BUMP: ${{ steps.classify.outputs.bump }}
+        run: 'npm version "$VERSION_BUMP" --message "chore(release): %s"'
+      - name: Push version commit and tag
+        if: ${{ steps.classify.outputs.skip != 'true' }}
+        run: git push origin HEAD:main --follow-tags
+
   deploy-report:
     needs: test
     if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.test.outputs.report == 'true' }}
