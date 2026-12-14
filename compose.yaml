@@ -1,0 +1,15 @@
+services:
+  playwright:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: automationexercise-playwright:local
+    environment:
+      DISPLAY: ':1'
+    init: true
+    ipc: host
+    ports:
+      - '127.0.0.1:9323:9323'
+      - '127.0.0.1:6080:6080'
+    volumes:
+      - ./playwright-report:/app/playwright-report
