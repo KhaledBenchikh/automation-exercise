@@ -15,5 +15,13 @@ export default [
     files: ['tests/ui/**'],
     rules: { 'playwright/no-raw-locators': 'error' },
   },
+  {
+    files: ['commitlint.config.cjs'],
+    languageOptions: {
+      globals: {
+        module: 'readonly',
+      },
+    },
+  },
   prettier,
 ];

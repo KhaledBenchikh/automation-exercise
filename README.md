@@ -104,6 +104,45 @@ Le workflow `.github/workflows/playwright.yml` s'exécute à chaque push et pull
 | UI   | Inscription puis suppression du compte                      |
 | UI   | Recherche d'un produit puis ajout au panier                 |
 
+## Branches et commits
+
+### Branches
+
+- `main` contient le code validé.
+- Ne pas pousser directement sur `main` : passer par une pull request.
+- Créer une branche par changement, à partir de `main`.
+- Préfixer son nom selon le type de travail :
+  - `feat/` : nouvelle fonctionnalité
+  - `fix/` : correction
+  - `test/` : ajout ou modification de tests
+  - `docs/` : documentation
+  - `chore/` : maintenance
+
+Exemples : `feat/search-products`, `fix/login-test`, `docs/update-readme`.
+
+### Messages de commit
+
+Les commits suivent la convention [Conventional Commits](https://www.conventionalcommits.org/) :
+
+`type: description courte`
+
+Types courants : `feat`, `fix`, `test`, `docs`, `refactor`, `chore`, `ci`.
+
+Exemples :
+
+- `feat: add product search`
+- `fix: correct account cleanup`
+- `test: cover product search API`
+- `docs: explain branch conventions`
+
+Husky vérifie le message du commit avec commitlint et lance `npm run check` avant le commit.
+
+### Pull requests et vérifications
+
+- Ouvrir une pull request vers `main` et décrire brièvement le changement.
+- Attendre la réussite des vérifications CI avant la fusion.
+- Avant d’ouvrir une pull request, lancer `npm run verify`.
+
 ## Limites
 
 Le site est public et partagé : une indisponibilité ou une publicité peut faire échouer un test sans régression réelle.

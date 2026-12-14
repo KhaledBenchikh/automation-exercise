@@ -79,7 +79,7 @@
   },
   "postCreateCommand": "npm ci",
   "remoteUser": "pwuser",
-  "runArgs": ["--shm-size=1g"],
+  "runArgs": ["--shm-size=1g", "--name=pwr-mcp-copilot"],
   "remoteEnv": {
     "CONTEXT7_API_KEY": "${localEnv:CONTEXT7_API_KEY}"
   }
