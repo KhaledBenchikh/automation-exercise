@@ -45,6 +45,70 @@ jobs:
         with:
           path: playwright-report/
 
+  create-pull-request:
+    needs: test
+    if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/heads/') && github.ref != 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Create pull request
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const head = context.ref.replace(/^refs\/heads\//, '');
+            const base = 'main';
+            const { data: existingPullRequests } = await github.rest.pulls.list({
+              owner,
+              repo,
+              state: 'open',
+              head: `${owner}:${head}`,
+              base,
+              per_page: 1,
+            });
+
+            if (existingPullRequests.length > 0) {
+              core.info(`Pull request #${existingPullRequests[0].number} already exists for ${head}; new commits are included automatically.`);
+              return;
+            }
+
+            const { data: commit } = await github.rest.repos.getCommit({
+              owner,
+              repo,
+              ref: context.sha,
+            });
+            const title = commit.commit.message.split(/\r?\n/, 1)[0].trim();
+            if (!title) {
+              throw new Error(`Could not derive a pull request title from commit ${context.sha}.`);
+            }
+
+            const runUrl = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`;
+            const body = [
+              '## Summary',
+              `Automated pull request from \`${head}\` to \`${base}\`.`,
+              '',
+              '## Checks',
+              '- [x] `npm run lint`',
+              '- [x] `npm run format:check`',
+              '- [x] `npm run typecheck`',
+              '- [x] Playwright tests',
+              '',
+              `[Workflow run](${runUrl})`,
+            ].join('\n');
+
+            const { data: pullRequest } = await github.rest.pulls.create({
+              owner,
+              repo,
+              title,
+              head,
+              base,
+              body,
+              draft: false,
+            });
+            core.info(`Created pull request #${pullRequest.number}: ${pullRequest.html_url}`);
+
   version:
     needs: test
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
