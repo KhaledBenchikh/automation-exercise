@@ -87,6 +87,39 @@ Le workflow `.github/workflows/playwright.yml` exécute les tests à chaque push
 
 Le push de version utilise une GitHub App dédiée, installée uniquement sur ce dépôt, avec la permission `Contents: read and write` et un bypass de la règle appliquée à `main`. Configurez la variable Actions `VERSION_APP_ID` et le secret `VERSION_APP_PRIVATE_KEY`. Les commits `chore(release)` sont exclus du versionnement pour éviter une boucle ; leurs pushes relancent les tests et la publication du rapport.
 
+### Construire et exécuter localement avec Docker Compose
+
+Docker avec Docker Compose est requis. Depuis la racine du dépôt :
+
+```bash
+docker compose up --build
+```
+
+Compose construit l’image locale, exécute tous les tests, puis laisse le rapport disponible sur [http://localhost:9323](http://localhost:9323) et le bureau noVNC sur [http://localhost:6080](http://localhost:6080). Le rapport est conservé dans `playwright-report/`. Arrêtez les services avec `Ctrl+C`, puis `docker compose down`.
+
+Pour voir le navigateur pendant les tests UI, arrêtez d’abord le service normal puis lancez :
+
+```bash
+docker compose run --rm --service-ports playwright /usr/local/bin/docker-entrypoint npm run test:headed
+```
+
+Les ports sont liés à `127.0.0.1` et le bureau n'a pas de mot de passe ; ne les publiez pas sur une interface réseau.
+
+### Exécuter les tests avec Docker
+
+À chaque tag de version `v*`, le workflow publie une image multi-architecture (`amd64` et `arm64`) dans GHCR après réussite des tests. Après la première publication, rendez le package public dans **GitHub → Packages → Package settings → Change visibility** pour permettre les pulls sans authentification.
+
+```bash
+docker pull ghcr.io/khaledbenchikh/automation-exercise:latest
+mkdir -p playwright-report
+docker run --rm --init --ipc=host \
+  -p 127.0.0.1:9323:9323 -p 127.0.0.1:6080:6080 \
+  -v "$PWD/playwright-report:/app/playwright-report" \
+  ghcr.io/khaledbenchikh/automation-exercise:latest
+```
+
+Le conteneur exécute les tests, puis sert le rapport sur [http://localhost:9323](http://localhost:9323) jusqu'à son arrêt. Le bureau noVNC est accessible sur [http://localhost:6080](http://localhost:6080). Ces ports sont liés à `127.0.0.1` et le bureau n'a pas de mot de passe ; ne les publiez pas sur une interface réseau. `EXPOSE` décrit les ports, tandis que `-p` les rend accessibles depuis l'hôte. Le volume conserve le rapport localement. Pour afficher le navigateur pendant les tests UI, ajoutez `npm run test:headed` après le nom de l'image.
+
 ## Structure
 
 - `tests/ui`, `tests/api` : tests

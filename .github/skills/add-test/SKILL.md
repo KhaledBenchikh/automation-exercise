@@ -10,6 +10,7 @@ Cible demandée : celle indiquée dans le message
 ## 1. Analyser
 
 - Route API : lire sa description sur https://automationexercise.com/api_list, puis l'appeler avec `curl` pour observer la réponse réelle.
+- Toujours explorer Context7 MCP pour avoir la documentation à jour des outils utilisés.
 - Fonctionnalité UI : explorer la page réelle avec les outils Playwright MCP (`browser_navigate`, `browser_snapshot`). Si ces outils sont indisponibles, le dire et s'arrêter : ne pas deviner les sélecteurs.
   - Relever rôles et noms accessibles. Vérifier qu'un attribut `data-qa` existe avant de l'utiliser.
   - Signaler tout obstacle (fenêtre de consentement, publicité) et sa gestion actuelle dans `fixtures/`.
