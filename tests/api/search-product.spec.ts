@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { pwApi } from 'pw-api-plugin';
 
-test('searches products by the term top', async ({ request }) => {
-  const response = await request.post('/api/searchProduct', {
+test('searches products by the term top', async ({ request, page }) => {
+  const response = await pwApi.post({ request, page }, '/api/searchProduct', {
     form: { search_product: 'top' },
   });
 

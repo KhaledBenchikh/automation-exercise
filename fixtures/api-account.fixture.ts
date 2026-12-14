@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { test as base, expect } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { pwApi, test as base } from 'pw-api-plugin';
 
 type Account = {
   email: string;
@@ -7,7 +8,7 @@ type Account = {
 };
 
 export const test = base.extend<{ account: Account }>({
-  account: async ({ request }, use) => {
+  account: async ({ request, page }, use) => {
     const account = {
       email: `playwright-${randomUUID()}@example.com`,
       password: `Playwright-${randomUUID()}!`,
@@ -15,7 +16,7 @@ export const test = base.extend<{ account: Account }>({
     let accountCreated = false;
 
     try {
-      const response = await request.post('/api/createAccount', {
+      const response = await pwApi.post({ request, page }, '/api/createAccount', {
         form: {
           name: 'Playwright API Test',
           email: account.email,
@@ -46,7 +47,7 @@ export const test = base.extend<{ account: Account }>({
       await use(account);
     } finally {
       if (accountCreated) {
-        const response = await request.delete('/api/deleteAccount', {
+        const response = await pwApi.delete({ request, page }, '/api/deleteAccount', {
           form: { email: account.email, password: account.password },
         });
         const body = await response.json();
